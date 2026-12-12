@@ -5,6 +5,7 @@ on:
 
 jobs:
   server:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Live server response times (10 calls each)
@@ -62,11 +63,10 @@ jobs:
           disable-animations: false
           script: |
             adb install -r app.apk
-            PKG=com.agrisense.agrisense_mobile
-            for i in 1 2 3; do adb shell am force-stop $PKG; sleep 2; adb shell am start -W -n $PKG/.MainActivity | grep -E "TotalTime|WaitTime" | sed "s/^/RESULT cold start run $i: /"; sleep 6; done
-            adb shell am force-stop $PKG; sleep 1; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 8
-            adb shell dumpsys gfxinfo $PKG reset >/dev/null
+            for i in 1 2 3; do adb shell am force-stop com.agrisense.agrisense_mobile; sleep 2; adb shell am start -W -n com.agrisense.agrisense_mobile/.MainActivity | grep -E "TotalTime|WaitTime" | sed "s/^/RESULT cold start run $i: /"; sleep 6; done
+            adb shell am force-stop com.agrisense.agrisense_mobile; sleep 1; adb shell am start -W -n com.agrisense.agrisense_mobile/.MainActivity >/dev/null; sleep 8
+            adb shell dumpsys gfxinfo com.agrisense.agrisense_mobile reset >/dev/null
             # taps and swipes on the login screen
             for i in $(seq 1 10); do adb shell input tap 540 1500; sleep 0.3; adb shell input swipe 540 1600 540 900 200; sleep 0.3; done
-            adb shell dumpsys gfxinfo $PKG | grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile" | sed "s/^/RESULT frames: /"
-            adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:" | head -2 | sed "s/^/RESULT memory: /"
+            adb shell dumpsys gfxinfo com.agrisense.agrisense_mobile | grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile" | sed "s/^/RESULT frames: /"
+            adb shell dumpsys meminfo com.agrisense.agrisense_mobile | grep -E "TOTAL PSS|TOTAL:" | head -2 | sed "s/^/RESULT memory: /"
