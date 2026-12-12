@@ -12,9 +12,13 @@ import '../models/phase4_models.dart';
 class AgriApiClient {
   AgriApiClient({String? baseUrl})
       : baseUrl = baseUrl ??
-            (kIsWeb || defaultTargetPlatform == TargetPlatform.windows
-                ? 'http://127.0.0.1:8000'
-                : 'http://10.0.2.2:8000');
+            (kIsWeb
+                ? ((Uri.base.host == 'localhost' || Uri.base.host == '127.0.0.1' || Uri.base.host.isEmpty)
+                    ? 'http://127.0.0.1:8000'
+                    : Uri.base.origin)
+                : (defaultTargetPlatform == TargetPlatform.windows
+                    ? 'http://127.0.0.1:8000'
+                    : 'http://10.0.2.2:8000'));
 
   final String baseUrl;
 

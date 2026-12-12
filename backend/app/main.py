@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.agent import router as agent_router
 from app.api.alerts import router as alerts_router
@@ -24,6 +26,17 @@ mqtt_client = MqttIngestionClient()
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     ensure_schema_columns()
+    try:
+        from app.models.entities import Plot
+        from app.core.database import SessionLocal
+
+        with SessionLocal() as db:
+            if db.query(Plot).count() == 0:
+                from scripts.seed_demo import seed_demo
+
+                seed_demo()
+    except Exception:
+        pass
     mqtt_client.start()
     prewarm_sim_stream()
     try:
@@ -57,6 +70,10 @@ app.include_router(arena_router)
 app.include_router(auth_router)
 app.include_router(rover_stream_router)
 app.include_router(agent_router)
+
+_FLUTTER_WEB_DIR = Path(__file__).resolve().parent / "static" / "flutter_web"
+if _FLUTTER_WEB_DIR.exists():
+    app.mount("/app", StaticFiles(directory=str(_FLUTTER_WEB_DIR), html=True), name="flutter_web")
 
 
 @app.get("/health")
