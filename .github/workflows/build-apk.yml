@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -39,3 +42,13 @@ jobs:
         with:
           name: agrisense-release-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+
+      # Public download link with no GitHub login:
+      # https://github.com/<owner>/<repo>/releases/latest/download/AgriSense.apk
+      - name: Publish APK as a GitHub Release
+        run: |
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk AgriSense.apk
+          gh release delete latest-apk --yes --cleanup-tag || true
+          gh release create latest-apk AgriSense.apk --title "AgriSense APK" --notes "Android APK built from ${GITHUB_SHA::7}" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
