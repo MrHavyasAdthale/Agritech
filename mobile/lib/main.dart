@@ -12,6 +12,7 @@ import 'features/outbreak/outbreak_screen.dart';
 import 'features/plots/plots_screen.dart';
 import 'features/setup/farm_setup_screen.dart';
 import 'services/api_client.dart';
+import 'services/app_permissions.dart';
 import 'services/app_persistence.dart';
 import 'services/rover_scheduler.dart';
 import 'theme/agri_theme.dart';
@@ -80,6 +81,7 @@ class _MainNavShellState extends ConsumerState<MainNavShell> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      requestAppPermissions();
       if (mounted) {
         ref.read(roverSchedulerProvider.notifier).startIfNeeded();
       }

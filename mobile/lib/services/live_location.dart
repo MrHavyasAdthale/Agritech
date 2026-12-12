@@ -21,16 +21,28 @@ class NearbyFieldResult {
 
 Future<LatLng?> fetchLiveUserLocation() => impl.getBrowserOrIpLocation();
 
+/// Accuracy of the last fix in metres (null = approximate IP location).
+double? get lastLocationAccuracy => impl.lastAccuracyMeters;
+
+/// Live GPS updates: (position, accuracy in metres).
+Stream<(LatLng, double)> watchLiveUserLocation() => impl.watchLocation();
+
 Future<String?> reverseGeocodeLabel(LatLng pos) async {
   try {
     final uri = Uri.parse(
-      'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.latitude}&lon=${pos.longitude}',
+      'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${pos.latitude}&lon=${pos.longitude}',
     );
     final resp = await http.get(uri, headers: {'User-Agent': 'AgriSense/1.0'}).timeout(const Duration(seconds: 5));
     if (resp.statusCode != 200) return null;
     final data = jsonDecode(resp.body) as Map<String, dynamic>;
     final addr = (data['address'] as Map<String, dynamic>?) ?? {};
+    final building = [data['name'], addr['building'], addr['amenity'], addr['shop'], addr['office']]
+        .whereType<String>()
+        .firstWhere((s) => s.trim().isNotEmpty, orElse: () => '');
+    final street = [addr['house_number'], addr['road']].whereType<String>().join(' ').trim();
     final parts = [
+      if (building.isNotEmpty) building,
+      if (street.isNotEmpty) street,
       addr['suburb'] ?? addr['neighbourhood'] ?? addr['village'] ?? addr['town'],
       addr['city'] ?? addr['county'] ?? addr['state_district'],
     ].whereType<String>().where((s) => s.trim().isNotEmpty).toList();

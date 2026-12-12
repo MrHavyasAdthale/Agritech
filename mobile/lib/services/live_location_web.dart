@@ -33,3 +33,10 @@ Future<LatLng?> getBrowserOrIpLocation() async {
   } catch (_) {}
   return null;
 }
+
+double? lastAccuracyMeters;
+
+Stream<(LatLng, double)> watchLocation() async* {
+  final p = await getBrowserOrIpLocation();
+  if (p != null) yield (p, 50.0);
+}

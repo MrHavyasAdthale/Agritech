@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -37,6 +38,8 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
   final List<LatLng> _drawnCorners = [];
   LatLng _selectedCenter = const LatLng(16.5065, 80.6480);
   LatLng? _liveUserPos;
+  double? _accuracyM;
+  StreamSubscription<(LatLng, double)>? _gpsSub;
   NearbyFieldResult? _nearbyField;
   String _locationStatus = 'Detecting your live location & nearby field...';
   bool _saving = false;
@@ -67,6 +70,15 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
       return;
     }
 
+    _accuracyM = lastLocationAccuracy;
+    // Keep the blue marker following the phone's GPS live.
+    _gpsSub ??= watchLiveUserLocation().listen((fix) {
+      if (!mounted) return;
+      setState(() {
+        _liveUserPos = fix.$1;
+        _accuracyM = fix.$2;
+      });
+    }, onError: (_) {});
     setState(() {
       _liveUserPos = userPos;
       _selectedCenter = userPos;
@@ -93,11 +105,11 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
         _drawnCorners
           ..clear()
           ..addAll(field.polygon);
-        _locationStatus = 'Detected nearby field: ${field.name}';
+        _locationStatus = 'Detected nearby field: ${field.name}${_accText()}';
       } else if (placeLabel != null && placeLabel.isNotEmpty) {
-        _locationStatus = 'Live GPS: $placeLabel (${userPos.latitude.toStringAsFixed(4)}, ${userPos.longitude.toStringAsFixed(4)})';
+        _locationStatus = 'You are at: $placeLabel (${userPos.latitude.toStringAsFixed(6)}, ${userPos.longitude.toStringAsFixed(6)})${_accText()}';
       } else {
-        _locationStatus = 'Live GPS locked (${userPos.latitude.toStringAsFixed(4)}, ${userPos.longitude.toStringAsFixed(4)})';
+        _locationStatus = 'Live GPS locked (${userPos.latitude.toStringAsFixed(6)}, ${userPos.longitude.toStringAsFixed(6)})${_accText()}';
       }
     });
 
@@ -108,8 +120,13 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
     }
   }
 
+  String _accText() => _accuracyM == null
+      ? ' · approximate (turn on GPS / precise location)'
+      : ' · GPS accuracy ±${_accuracyM!.round()} m';
+
   @override
   void dispose() {
+    _gpsSub?.cancel();
     _robotIdCtrl.dispose();
     _plotNameCtrl.dispose();
     _latCtrl.dispose();

@@ -40,29 +40,49 @@ class _Field3DSimViewState extends ConsumerState<Field3DSimView> {
   bool _busy = false;
   DateTime _lastGpsSync = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _timer;
+  Timer? _cameraTimer;
+  bool _cameraDirty = false;
+  bool _cameraSending = false;
+  int _failures = 0;
+  // One kept-alive connection instead of a new TLS handshake for every frame (main cause of lag).
+  final http.Client _client = http.Client();
+  final String _baseUrl = AgriApiClient().baseUrl;
 
   @override
   void initState() {
     super.initState();
-    _fetchFrame();
-    _timer = Timer.periodic(const Duration(milliseconds: 110), (_) => _fetchFrame());
+    _scheduleNext(Duration.zero);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _cameraTimer?.cancel();
+    _client.close();
     super.dispose();
   }
 
-  String get _baseUrl => AgriApiClient().baseUrl;
+  /// Next frame only after the previous one arrived: ~5 fps on a good connection,
+  /// slower when the server is busy, paused while the view is off screen.
+  void _scheduleNext(Duration delay) {
+    _timer?.cancel();
+    _timer = Timer(delay, () async {
+      if (!mounted) return;
+      final visible = TickerMode.valuesOf(context).enabled;
+      if (visible) await _fetchFrame();
+      if (!mounted) return;
+      final backoff = _failures == 0 ? 200 : (400 * _failures).clamp(400, 3000);
+      _scheduleNext(Duration(milliseconds: visible ? backoff : 1000));
+    });
+  }
 
   Future<void> _fetchFrame() async {
     if (_busy || !mounted) return;
     _busy = true;
     try {
-      final resp = await http
+      final resp = await _client
           .get(Uri.parse('$_baseUrl/api/rover/sim3d/frame.jpg'))
-          .timeout(const Duration(seconds: 2));
+          .timeout(const Duration(seconds: 4));
       if (resp.statusCode == 200 && mounted) {
         final hdrState = resp.headers['x-sim-state'];
         final lat = double.tryParse(resp.headers['x-sim-lat'] ?? '');
@@ -74,6 +94,7 @@ class _Field3DSimViewState extends ConsumerState<Field3DSimView> {
             ref.read(roverSchedulerProvider.notifier).syncLiveGpsFromSim3D(lat, lon);
           }
         }
+        _failures = 0;
         setState(() {
           _frameBytes = resp.bodyBytes;
           if (hdrState != null && hdrState.isNotEmpty) {
@@ -81,16 +102,30 @@ class _Field3DSimViewState extends ConsumerState<Field3DSimView> {
           }
         });
       }
+      else {
+        _failures = (_failures + 1).clamp(0, 8);
+      }
     } catch (_) {
       // Keep last rendered frame if backend is warming up
+      _failures = (_failures + 1).clamp(0, 8);
     } finally {
       _busy = false;
     }
   }
 
-  Future<void> _sendCamera() async {
+  /// Dragging fires dozens of events a second; send at most one camera update every 150 ms.
+  void _sendCamera() {
+    _cameraDirty = true;
+    if (_cameraTimer?.isActive ?? false) return;
+    _cameraTimer = Timer(const Duration(milliseconds: 150), _flushCamera);
+  }
+
+  Future<void> _flushCamera() async {
+    if (!_cameraDirty || _cameraSending || !mounted) return;
+    _cameraDirty = false;
+    _cameraSending = true;
     try {
-      await http.post(
+      await _client.post(
         Uri.parse(
           '$_baseUrl/api/rover/sim3d/camera'
           '?azimuth=${_azimuth.toStringAsFixed(1)}'
@@ -98,8 +133,12 @@ class _Field3DSimViewState extends ConsumerState<Field3DSimView> {
           '&distance=${_distance.toStringAsFixed(1)}'
           '&follow_rover=$_followRover',
         ),
-      );
-    } catch (_) {}
+      ).timeout(const Duration(seconds: 4));
+    } catch (_) {
+    } finally {
+      _cameraSending = false;
+      if (_cameraDirty && mounted) _cameraTimer = Timer(const Duration(milliseconds: 150), _flushCamera);
+    }
   }
 
   @override
@@ -116,11 +155,13 @@ class _Field3DSimViewState extends ConsumerState<Field3DSimView> {
           fit: StackFit.expand,
           children: [
             if (_frameBytes != null)
-              Image.memory(
-                _frameBytes!,
-                gaplessPlayback: true,
-                filterQuality: FilterQuality.high,
-                fit: BoxFit.cover,
+              RepaintBoundary(
+                child: Image.memory(
+                  _frameBytes!,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.low,
+                  fit: BoxFit.cover,
+                ),
               )
             else
               const Center(

@@ -27,9 +27,18 @@ jobs:
         working-directory: mobile
         run: |
           flutter create --platforms=android --org com.agrisense .
-          if ! grep -q "android.permission.INTERNET" android/app/src/main/AndroidManifest.xml; then
-            sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          fi
+          # Permissions the app uses: internet, precise live GPS, camera, photos/videos, files.
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          perms = ["INTERNET", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "CAMERA",
+                   "READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_MEDIA_VISUAL_USER_SELECTED"]
+          lines = "".join(f'    <uses-permission android:name="android.permission.{x}"/>\n' for x in perms if f"permission.{x}\"" not in s)
+          lines += '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>\n'
+          s = s.replace("<application", lines + "    <application", 1)
+          open(p, "w").write(s)
+          PY
+          grep -n "uses-permission" android/app/src/main/AndroidManifest.xml
 
       - name: Build Release APK
         working-directory: mobile
