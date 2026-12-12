@@ -1,0 +1,24 @@
+# Valid physical sensor ranges (Section 3.5).
+# Readings outside these bounds are flagged invalid, excluded from advice,
+# and mark the device "Check sensor" (Guardrail G4).
+ranges:
+  soil_moisture:
+    min: 0.0
+    max: 100.0
+    unit: "%"
+  soil_temp:
+    min: -5.0
+    max: 60.0
+    unit: "C"
+  ph:
+    min: 3.0
+    max: 10.0
+    unit: "pH"
+  ec:
+    min: 0.0
+    max: 10.0
+    unit: "dS/m"
+  humidity:
+    min: 0.0
+    max: 100.0
+    unit: "%"

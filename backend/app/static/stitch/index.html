@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense — UI/UX &amp; Simulation Portal</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f7fbf0; color: #191d16; padding: 24px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; color: #0d631b; }
+    p { margin: 0 0 20px; color: #41493d; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    a.card { display: block; text-decoration: none; color: inherit; background: #ffffff; border: 1px solid #d5e0cc; border-radius: 14px; padding: 18px; transition: transform 0.15s, box-shadow 0.15s; }
+    a.card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13, 99, 27, 0.12); border-color: #2e7d32; }
+    .role { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: #e8f5e9; color: #1b6d24; margin-bottom: 10px; }
+    .role.admin { background: #fff3e0; color: #9b4500; }
+    .role.sim { background: #e0f2fe; color: #0369a1; }
+    h3 { margin: 0 0 6px; font-size: 17px; }
+    .desc { font-size: 13px; color: #52604d; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AgriSense — UI/UX &amp; Simulation Portal</h1>
+    <p>Generated Google Stitch UI/UX screens (Farmer, Admin/Developer, Agronomist) + Live Virtual Rover Arena.</p>
+    <div class="grid">
+      <a class="card" href="/ui/home">
+        <span class="role">Farmer</span>
+        <h3>Home — Today's Actions</h3>
+        <div class="desc">Field weather card, per-plot irrigation recommendations, Simulated badges, and 5-tab navigation.</div>
+      </a>
+      <a class="card" href="/ui/demo_control">
+        <span class="role admin">Admin / Demo</span>
+        <h3>Demo Control Panel</h3>
+        <div class="desc">One-tap scenario triggers (Dry Spell, High Humidity, Sensor Fault, Pest Spotted, Rover Mission, Reset).</div>
+      </a>
+      <a class="card" href="/ui/admin_console">
+        <span class="role admin">Admin / Developer</span>
+        <h3>Admin Device &amp; Data Console</h3>
+        <div class="desc">Connected &amp; simulated devices, battery/signal health, fault filter, raw telemetry, and CSV/JSON export.</div>
+      </a>
+      <a class="card" href="/ui/agronomist">
+        <span class="role">Agronomist</span>
+        <h3>Agronomist Multi-Farm &amp; Rules</h3>
+        <div class="desc">Multi-farm overview, anonymized ~1 km outbreak map, review queue, and editable crop/rotation rules.</div>
+      </a>
+      <a class="card" href="/demo/rover">
+        <span class="role sim">Live Backend Sim</span>
+        <h3>Virtual Rover Arena</h3>
+        <div class="desc">Interactive 2D field rover simulator connected to live FastAPI mission, geofence, and IDW soil map APIs.</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense — Virtual Rover Arena (Judge Demo)</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .badge { background: #334155; color: var(--amber); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid #334155; }
+    canvas { width: 100%; height: 460px; background: #0b1320; border-radius: 8px; border: 1px solid #334155; display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button, select { padding: 9px 14px; border-radius: 8px; border: 1px solid #475569; background: #334155; color: var(--text); font-weight: 600; cursor: pointer; }
+    button:hover { background: #475569; }
+    .btn-primary { background: #16a34a; border-color: #16a34a; }
+    .btn-primary:hover { background: #15803d; }
+    .btn-danger { background: var(--red); border-color: var(--red); }
+    .btn-warn { background: #b45309; border-color: #b45309; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: #0f172a; padding: 10px; border-radius: 8px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .log { height: 250px; overflow-y: auto; background: #0f172a; border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5; }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h2 style="margin:0;">AgriSense Virtual Rover Arena</h2>
+      <div style="color:var(--muted); font-size:13px;">Interactive Field Simulation for Hackathon Judges (F20, F21, Guardrail G10)</div>
+    </div>
+    <span class="badge">SIMULATED HARDWARE</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+        <select id="plotSelect"></select>
+        <select id="patternSelect">
+          <option value="zigzag">Zigzag Pattern</option>
+          <option value="grid">Grid Pattern</option>
+        </select>
+        <button class="btn-primary" onclick="launchMission()">Plan &amp; Launch Rover</button>
+        <button onclick="sendCmd('pause')">Pause</button>
+        <button onclick="sendCmd('resume')">Resume</button>
+        <button onclick="sendCmd('return_to_dock')">Dock</button>
+        <button class="btn-danger" onclick="sendCmd('emergency_stop')">E-STOP</button>
+      </div>
+      <canvas id="arena" width="760" height="460"></canvas>
+      <div class="legend">
+        <span>🟢 Sampled Point</span>
+        <span>⚪ Pending Point</span>
+        <span>🟡 Skipped Point</span>
+        <span>🚜 4WD Rover (with Ultrasonic Cones &amp; Crop LED)</span>
+        <span>🟩/🟧 Soil Moisture Heat Map (Estimated between sample points)</span>
+      </div>
+      <div class="controls">
+        <button class="btn-primary" id="btnWokwi" onclick="toggleWokwiPoll()">Listen to Wokwi Live Stream</button>
+        <button class="btn-warn" onclick="injectObstacle()">Test Obstacle (HC-SR04 / IR)</button>
+        <button class="btn-warn" onclick="injectGeofenceBreach()">Test Geofence Breach (G10)</button>
+        <button class="btn-warn" onclick="injectLowBattery()">Test Low Battery &lt;20% (G10)</button>
+        <button onclick="toggleLowLight()">Toggle Low Light (LDR -&gt; Crop LED)</button>
+        <button onclick="loadSoilMap()">Refresh Soil Heat Map (F21)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Mission / L298N Motors</div><div class="stat-val" id="stStatus">IDLE</div></div>
+        <div class="stat"><div class="stat-label">Progress (GPS)</div><div class="stat-val" id="stProgress">0 / 0</div></div>
+        <div class="stat"><div class="stat-label">12V Battery</div><div class="stat-val" id="stBattery">95%</div></div>
+        <div class="stat"><div class="stat-label">Moisture / pH / DS18B20</div><div class="stat-val" id="stSoil">--</div></div>
+        <div class="stat"><div class="stat-label">DHT22 Air / Humidity</div><div class="stat-val" id="stAir">28.5°C / 62%</div></div>
+        <div class="stat"><div class="stat-label">LDR Light / Crop LED</div><div class="stat-val" id="stLight">75% / OFF</div></div>
+      </div>
+      <div style="font-weight:700; margin-bottom:6px;">Onboard Rover Hardware (Active Build)</div>
+      <div id="hwChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; font-size:11px;">
+        <span class="badge" style="color:#e2e8f0;">ESP32 DevKit V1</span>
+        <span class="badge" id="hwMotors" style="color:#22c55e;">2x L298N + 4WD Motors: IDLE</span>
+        <span class="badge" id="hwObstacle" style="color:#38bdf8;">2x HC-SR04 + 2x IR: CLEAR</span>
+        <span class="badge" style="color:#38bdf8;">NEO-6M GPS + MPU6050</span>
+        <span class="badge" style="color:#a3e635;">Moisture + DS18B20 + pH</span>
+        <span class="badge" style="color:#facc15;">DHT22 + LDR + Crop LED</span>
+        <span class="badge" style="color:#f87171;">12V Bat + 5V Buck + Fuse + E-Stop</span>
+      </div>
+      <div style="font-weight:700; margin-bottom:6px;">Live Rover &amp; Guardrail Log</div>
+      <div class="log" id="logBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('arena');
+    const ctx = canvas.getContext('2d');
+    let plots = [];
+    let currentPlot = null;
+    let mission = null;
+    let soilCells = [];
+    let trail = [];
+    let roverPos = null;
+    let roverHeading = 0;
+    let obstacleActive = false;
+    let battery = 95;
+    let timer = null;
+    let pointIdx = 0;
+    let lowLight = false;
+    let wokwiTimer = null;
+    let lastWokwiTs = null;
+
+    function log(msg) {
+      const box = document.getElementById('logBox');
+      const ts = new Date().toLocaleTimeString();
+      box.innerHTML = `[${ts}] ${msg}<br>` + box.innerHTML;
+    }
+
+    async function init() {
+      const resp = await fetch('/api/plots');
+      plots = await resp.json();
+      const sel = document.getElementById('plotSelect');
+      sel.innerHTML = plots.map(p => `<option value="${p.id}">${p.name} (${p.current_crop})</option>`).join('');
+      sel.onchange = () => selectPlot(sel.value);
+      if (plots.length) selectPlot(plots[0].id);
+    }
+
+    function selectPlot(plotId) {
+      clearInterval(timer);
+      currentPlot = plots.find(p => p.id === plotId);
+      mission = null;
+      soilCells = [];
+      trail = [];
+      roverPos = currentPlot ? { lat: currentPlot.centroid_lat, lon: currentPlot.centroid_lon } : null;
+      updateStats('Idle', '0 / 0', '95%', '--');
+      draw();
+      log(`Selected ${currentPlot.name} (${currentPlot.area_acres.toFixed(2)} acres).`);
+    }
+
+    function updateStats(status, prog, bat, soil) {
+      document.getElementById('stStatus').textContent = status.toUpperCase();
+      document.getElementById('stProgress').textContent = prog;
+      document.getElementById('stBattery').textContent = bat;
+      document.getElementById('stSoil').textContent = soil;
+    }
+
+    function project(lat, lon) {
+      const coords = currentPlot.coordinates;
+      const lons = coords.map(c => c[0]), lats = coords.map(c => c[1]);
+      const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const pad = 60;
+      const w = canvas.width - pad * 2, h = canvas.height - pad * 2;
+      const x = pad + ((lon - minLon) / Math.max(1e-6, maxLon - minLon)) * w;
+      const y = canvas.height - pad - ((lat - minLat) / Math.max(1e-6, maxLat - minLat)) * h;
+      return [x, y];
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!currentPlot) return;
+
+      // Soil IDW heat cells
+      for (const cell of soilCells) {
+        const [cx, cy] = project(cell.latitude, cell.longitude);
+        ctx.fillStyle = cell.zone === 'low' ? 'rgba(249,115,22,0.45)' : (cell.zone === 'high' ? 'rgba(34,197,94,0.45)' : 'rgba(56,189,248,0.35)');
+        ctx.fillRect(cx - 18, cy - 18, 36, 36);
+      }
+
+      // Plot polygon geofence
+      ctx.beginPath();
+      currentPlot.coordinates.forEach((pt, i) => {
+        const [x, y] = project(pt[1], pt[0]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Rover trail
+      if (trail.length > 1) {
+        ctx.beginPath();
+        trail.forEach((pt, i) => {
+          const [x, y] = project(pt.lat, pt.lon);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Sample points
+      if (mission) {
+        for (const p of mission.sample_points) {
+          const [x, y] = project(p.latitude, p.longitude);
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = p.status === 'sampled' ? '#22c55e' : (p.status === 'skipped' ? '#f59e0b' : '#cbd5e1');
+          ctx.fill();
+        }
+      }
+
+      // Built 4WD Autonomous Agricultural Rover (top-down chassis, wheels, ultrasonics, GPS, probe, Crop LED)
+      if (roverPos) {
+        const [rx, ry] = project(roverPos.lat, roverPos.lon);
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(roverHeading);
+
+        // Ultrasonic HC-SR04 detection cones (front)
+        ctx.beginPath();
+        ctx.moveTo(16, -8);
+        ctx.arc(16, -8, 42, -0.45, 0.25);
+        ctx.closePath();
+        ctx.fillStyle = obstacleActive ? 'rgba(239,68,68,0.32)' : 'rgba(56,189,248,0.16)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(16, 8);
+        ctx.arc(16, 8, 42, -0.25, 0.45);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crop LED headlight beam (when LDR low light is active)
+        if (lowLight) {
+          ctx.beginPath();
+          ctx.moveTo(18, 0);
+          ctx.lineTo(68, -22);
+          ctx.lineTo(68, 22);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(250,204,21,0.28)';
+          ctx.fill();
+        }
+
+        // 4 Wheels (black rubber with tread outline)
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        for (const [wx, wy] of [[-14, -17], [6, -17], [-14, 12], [6, 12]]) {
+          ctx.fillRect(wx, wy, 11, 5);
+          ctx.strokeRect(wx, wy, 11, 5);
+        }
+
+        // 4WD Chassis + Weatherproof Enclosure
+        ctx.fillStyle = '#16a34a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-16, -12, 32, 24);
+        ctx.strokeRect(-16, -12, 32, 24);
+
+        // ESP32 + Battery bay inner plate
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-10, -8, 18, 16);
+
+        // NEO-6M GPS dome (cyan) & Soil Probe at rear (amber)
+        ctx.beginPath();
+        ctx.arc(2, 0, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(-20, -3, 5, 6);
+
+        // Front Crop LED & 2x HC-SR04 eyes
+        ctx.fillStyle = lowLight ? '#facc15' : '#cbd5e1';
+        ctx.fillRect(15, -3, 3, 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(15, -10, 3, 4);
+        ctx.fillRect(15, 6, 3, 4);
+
+        ctx.restore();
+      }
+    }
+
+    async function launchMission() {
+      if (!currentPlot) return;
+      clearInterval(timer);
+      soilCells = [];
+      trail = [];
+      battery = 95;
+      pointIdx = 0;
+
+      const pattern = document.getElementById('patternSelect').value;
+      const planResp = await fetch(`/api/plots/${currentPlot.id}/missions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sampling_pattern: pattern, point_spacing_m: 40.0 })
+      });
+      mission = await planResp.json();
+      await sendCmd('start');
+      log(`Planned ${pattern} mission ${mission.id} (${mission.sample_points.length} points).`);
+      timer = setInterval(stepRover, 650);
+    }
+
+    async function stepRover() {
+      if (!mission || mission.status !== 'running' || pointIdx >= mission.sample_points.length) {
+        if (mission && mission.status === 'completed') {
+          clearInterval(timer);
+          await loadSoilMap();
+        }
+        return;
+      }
+      const pt = mission.sample_points[pointIdx];
+      const moisture = +(30 + Math.sin(pointIdx) * 10 + Math.random() * 2).toFixed(1);
+      const ph = +(6.6 + Math.cos(pointIdx) * 0.25).toFixed(2);
+      const soilTemp = +(24.0 + Math.sin(pointIdx) * 1.2).toFixed(1);
+      const airTemp = +(28.5 + Math.cos(pointIdx) * 1.0).toFixed(1);
+      const humidity = +(62 + Math.sin(pointIdx) * 4).toFixed(0);
+      const lightPct = lowLight ? 22 : 78;
+      const resp = await fetch(`/api/missions/${mission.id}/telemetry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          device_id: mission.device_id,
+          latitude: pt.latitude,
+          longitude: pt.longitude,
+          battery,
+          sample_point_id: pt.id,
+          soil_moisture: moisture,
+          soil_temp: soilTemp,
+          ph,
+          ec: 0.45
+        })
+      });
+      mission = await resp.json();
+      const prevPos = roverPos;
+      const nextPos = { lat: pt.latitude, lon: pt.longitude };
+      if (prevPos) {
+        const [px, py] = project(prevPos.lat, prevPos.lon);
+        const [nx, ny] = project(nextPos.lat, nextPos.lon);
+        if (Math.hypot(nx - px, ny - py) > 1) roverHeading = Math.atan2(ny - py, nx - px);
+      }
+      obstacleActive = false;
+      document.getElementById('hwMotors').textContent = '2x L298N + 4WD Motors: DRIVING';
+      document.getElementById('hwObstacle').textContent = '2x HC-SR04 + 2x IR: CLEAR';
+      roverPos = nextPos;
+      trail.push(roverPos);
+      pointIdx += 1;
+      battery = Math.max(15, battery - 2);
+
+      const sampledCount = mission.sample_points.filter(p => p.status === 'sampled').length;
+      updateStats(mission.status, `${sampledCount} / ${mission.sample_points.length}`, `${battery}%`, `${moisture}% / ${ph} / ${soilTemp}°C`);
+      document.getElementById('stAir').textContent = `${airTemp}°C / ${humidity}%`;
+      document.getElementById('stLight').textContent = `${lightPct}% / ${lowLight ? 'ON' : 'OFF'}`;
+      log(`Point ${pt.point_number}: moisture=${moisture}%, pH=${ph}, DS18B20=${soilTemp}°C, DHT22=${airTemp}°C (${mission.status})`);
+      draw();
+
+      if (mission.status === 'completed') {
+        clearInterval(timer);
+        log(`Mission ${mission.id} COMPLETED! Generating IDW soil variability map...`);
+        await loadSoilMap();
+      }
+    }
+
+    async function sendCmd(command) {
+      if (!mission) return;
+      const resp = await fetch(`/api/missions/${mission.id}/command`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command })
+      });
+      mission = await resp.json();
+      if (mission.status !== 'running') clearInterval(timer);
+      if (command === 'resume' && mission.status === 'running') timer = setInterval(stepRover, 650);
+      const sampledCount = mission.sample_points.filter(p => p.status === 'sampled').length;
+      updateStats(mission.status, `${sampledCount} / ${mission.sample_points.length}`, `${battery}%`, document.getElementById('stSoil').textContent);
+      log(`Command '${command}' -> status=${mission.status}`);
+      draw();
+    }
+
+    async function injectObstacle() {
+      if (!mission) return log('Plan & Launch a mission first.');
+      obstacleActive = true;
+      document.getElementById('hwMotors').textContent = '2x L298N + 4WD Motors: STOPPED';
+      document.getElementById('hwObstacle').textContent = '2x HC-SR04 + 2x IR: BLOCKED (<40cm)';
+      await sendCmd('pause');
+      log('OBSTACLE DETECTED: HC-SR04 < 40 cm / IR triggered -> L298N motors STOPPED! Click Resume when clear.');
+    }
+
+    function toggleLowLight() {
+      lowLight = !lowLight;
+      document.getElementById('stLight').textContent = lowLight ? '22% / ON' : '78% / OFF';
+      draw();
+      log(`LDR Light Sensor: ${lowLight ? '22% (Low light -> Crop LED ON)' : '78% (Daylight -> Crop LED OFF)'}`);
+    }
+
+    async function injectGeofenceBreach() {
+      if (!mission) return log('Plan & Launch a mission first.');
+      const resp = await fetch(`/api/missions/${mission.id}/telemetry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device_id: mission.device_id, latitude: currentPlot.centroid_lat + 0.05, longitude: currentPlot.centroid_lon + 0.05, battery })
+      });
+      mission = await resp.json();
+      clearInterval(timer);
+      updateStats(mission.status, document.getElementById('stProgress').textContent, `${battery}%`, document.getElementById('stSoil').textContent);
+      log(`GUARDRAIL G10: Geofence breach detected outside plot polygon -> mission ${mission.status}!`);
+      draw();
+    }
+
+    async function injectLowBattery() {
+      if (!mission) return log('Plan & Launch a mission first.');
+      battery = 15;
+      const pt = mission.sample_points[Math.min(pointIdx, mission.sample_points.length - 1)];
+      const resp = await fetch(`/api/missions/${mission.id}/telemetry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device_id: mission.device_id, latitude: pt.latitude, longitude: pt.longitude, battery: 15 })
+      });
+      mission = await resp.json();
+      clearInterval(timer);
+      updateStats(mission.status, document.getElementById('stProgress').textContent, '15%', document.getElementById('stSoil').textContent);
+      log(`GUARDRAIL G10: Battery <20% -> mission ${mission.status}, remaining points skipped!`);
+      draw();
+    }
+
+    async function loadSoilMap() {
+      if (!currentPlot) return;
+      const resp = await fetch(`/api/plots/${currentPlot.id}/soil-map?parameter=soil_moisture`);
+      const data = await resp.json();
+      soilCells = data.cells || [];
+      draw();
+      log(`Soil Map loaded: ${soilCells.length} IDW cells (${data.label}).`);
+    }
+
+    function toggleWokwiPoll() {
+      const btn = document.getElementById('btnWokwi');
+      if (wokwiTimer) {
+        clearInterval(wokwiTimer);
+        wokwiTimer = null;
+        btn.textContent = 'Listen to Wokwi Live Stream';
+        log('Stopped Wokwi live stream listener.');
+        return;
+      }
+      btn.textContent = 'Wokwi Live Stream: ON (Click to Stop)';
+      log('Listening for Wokwi ESP32 MQTT readings via /api/wokwi/latest ...');
+      wokwiTimer = setInterval(pollWokwi, 1500);
+      pollWokwi();
+    }
+
+    async function pollWokwi() {
+      try {
+        const resp = await fetch('/api/wokwi/latest');
+        const body = await resp.json();
+        if (!body.connected || !body.data) return;
+        const d = body.data;
+        if (d.received_at === lastWokwiTs) return;
+        lastWokwiTs = d.received_at;
+
+        const m = d.soil_moisture ?? '--';
+        const ph = d.ph ?? '--';
+        const st = d.soil_temp ?? '--';
+        const at = d.air_temp ?? '--';
+        const hum = d.humidity ?? '--';
+        const lp = d.light_pct ?? 75;
+        const bat = d.battery ?? 95;
+
+        lowLight = lp < 35;
+        updateStats(d.status || 'wokwi_live', 'WOKWI', `${bat}%`, `${m}% / ${ph} / ${st}°C`);
+        document.getElementById('stAir').textContent = `${at}°C / ${hum}%`;
+        document.getElementById('stLight').textContent = `${lp}% / ${lowLight ? 'ON' : 'OFF'}`;
+        document.getElementById('hwMotors').textContent = `Wokwi (${d.device_id}): ${String(d.status || 'LIVE').toUpperCase()}`;
+        draw();
+        log(`[WOKWI LIVE] ${d.device_id} -> moisture=${m}%, pH=${ph}, soil=${st}°C, air=${at}°C, light=${lp}%, bat=${bat}%`);
+      } catch (e) {
+        // ignore transient poll error
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

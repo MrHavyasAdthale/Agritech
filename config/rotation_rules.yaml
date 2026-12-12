@@ -1,0 +1,16 @@
+# Editable crop rotation rules (M13, F9)
+rotation_rules:
+  avoid_consecutive_same_family: true
+  prefer_legume_after_cereal: true
+  legume_families:
+    - Fabaceae
+  cereal_families:
+    - Poaceae
+  shared_pest_penalties:
+    Solanaceae:
+      - Tomato
+      - Brinjal
+      - Chilli
+    Poaceae:
+      - Rice
+      - Maize

@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "appTitle": "AgriSense",
+  "navHome": "Home",
+  "navPlots": "Plots",
+  "navScan": "Scan",
+  "navMarket": "Market",
+  "navAlerts": "Alerts",
+  "simulatedBadge": "Simulated",
+  "checkSensor": "Check sensor",
+  "uncertainResult": "Uncertain result. Please consult an agriculture expert.",
+  "advisoryDisclaimer": "Advisory. Confirm with your local agriculture officer."
+}

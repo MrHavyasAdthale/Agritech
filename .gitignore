@@ -1,0 +1,29 @@
+# Secrets & local env
+.env
+.env.local
+backend/.sessions_cache.json
+
+# Python & virtualenvs
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Databases & local data
+*.db
+*.sqlite
+*.sqlite3
+data/chroma/
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.idea/
+mobile/windows/flutter/ephemeral/
+mobile/linux/flutter/ephemeral/
+mobile/macos/Flutter/ephemeral/
+.vscode/

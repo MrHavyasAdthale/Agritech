@@ -1,0 +1,5 @@
+Tomato___Early_blight
+Tomato___Late_blight
+Tomato___healthy
+Rice___Leaf_Blast
+Groundnut___Early_Leaf_Spot

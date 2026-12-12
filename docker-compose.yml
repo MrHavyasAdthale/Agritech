@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: agrisense
+      POSTGRES_PASSWORD: agrisense
+      POSTGRES_DB: agrisense
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agrisense"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  chromadb:
+    image: chromadb/chroma:0.5.20
+    environment:
+      IS_PERSISTENT: "TRUE"
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+  api:
+    build:
+      context: ./backend
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg2://agrisense:agrisense@postgres:5432/agrisense
+      MQTT_BROKER_HOST: mosquitto
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+      chromadb:
+        condition: service_started
+
+  simulators:
+    build:
+      context: ./backend
+    command: ["python", "/simulators/soil_simulator.py"]
+    env_file:
+      - .env.example
+    environment:
+      MQTT_BROKER_HOST: mosquitto
+      API_BASE_URL: http://api:8000
+    volumes:
+      - ./simulators:/simulators:ro
+      - ./config:/app/config:ro
+      - ./data:/data:ro
+    depends_on:
+      - api
+      - mosquitto
+
+volumes:
+  postgres_data:
+  chroma_data:
+  mosquitto_data:

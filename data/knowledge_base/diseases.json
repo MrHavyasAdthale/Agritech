@@ -1,0 +1,100 @@
+[
+  {
+    "label": "Tomato___Early_blight",
+    "crop": "Tomato",
+    "disease_name": {
+      "en": "Tomato Early Blight",
+      "te": "టమోటా ఆకు మచ్చ తెగులు",
+      "hi": "टमाटर का अगेती झुलसा"
+    },
+    "symptoms": "Dark brown concentric rings (target-board spots) on older lower leaves, yellowing around lesions.",
+    "organic_management": [
+      "Remove and destroy infected lower leaves early.",
+      "Spray Neem oil (3 ml/L) or Trichoderma viride bio-fungicide.",
+      "Avoid overhead irrigation late in the evening."
+    ],
+    "chemical_management": [
+      "Apply Mancozeb or Copper oxychloride strictly as per product label."
+    ],
+    "safety_notes": "Wear gloves and mask when spraying. Observe a 7-day pre-harvest waiting period. Advisory. Confirm with your local agriculture officer.",
+    "source_name": "ICAR / State Agricultural University Package of Practices",
+    "source_url": "https://icar.org.in/"
+  },
+  {
+    "label": "Tomato___Late_blight",
+    "crop": "Tomato",
+    "disease_name": {
+      "en": "Tomato Late Blight",
+      "te": "టమోటా ఆలస్యపు మచ్చ తెగులు",
+      "hi": "टमाटर का पछेती झुलसा"
+    },
+    "symptoms": "Water-soaked dark green to brown blotches on leaves and stems with white fungal growth in high humidity.",
+    "organic_management": [
+      "Improve field drainage and plant spacing for airflow.",
+      "Remove heavily infected plants immediately to stop spread."
+    ],
+    "chemical_management": [
+      "Use approved Copper-based or Metalaxyl+Mancozeb formulation per label."
+    ],
+    "safety_notes": "Wear protective gear. Do not spray before heavy rain. Observe label waiting period. Advisory. Confirm with your local agriculture officer.",
+    "source_name": "ICAR / PlantVillage Agronomy Reference",
+    "source_url": "https://icar.org.in/"
+  },
+  {
+    "label": "Tomato___healthy",
+    "crop": "Tomato",
+    "disease_name": {
+      "en": "Healthy Tomato Leaf",
+      "te": "ఆరోగ్యకరమైన టమోటా ఆకు",
+      "hi": "स्वस्थ टमाटर पत्ती"
+    },
+    "symptoms": "Uniform green foliage with no lesions, spots, or curling.",
+    "organic_management": [
+      "Continue balanced irrigation and regular field scouting."
+    ],
+    "chemical_management": [],
+    "safety_notes": "No treatment required.",
+    "source_name": "AgriSense Baseline Reference",
+    "source_url": "https://icar.org.in/"
+  },
+  {
+    "label": "Rice___Leaf_Blast",
+    "crop": "Rice",
+    "disease_name": {
+      "en": "Rice Leaf Blast",
+      "te": "వరి అగ్గి తెగులు",
+      "hi": "धान का झोंका रोग"
+    },
+    "symptoms": "Spindle-shaped lesions with grey centers and brown margins on rice leaves.",
+    "organic_management": [
+      "Avoid excess nitrogen fertilizer application.",
+      "Apply Pseudomonas fluorescens foliar spray."
+    ],
+    "chemical_management": [
+      "Use Tricyclazole or Isoprothiolane strictly per official label guidance."
+    ],
+    "safety_notes": "Wear PPE while spraying. Follow pre-harvest interval on label. Advisory. Confirm with your local agriculture officer.",
+    "source_name": "ICAR-IIRR Rice Knowledge Management Portal",
+    "source_url": "https://www.rkmp.co.in/"
+  },
+  {
+    "label": "Groundnut___Early_Leaf_Spot",
+    "crop": "Groundnut",
+    "disease_name": {
+      "en": "Groundnut Early Leaf Spot (Tikka)",
+      "te": "వేరుశెనగ టిక్కా ఆకు మచ్చ",
+      "hi": "मूंगफली का टिक्का रोग"
+    },
+    "symptoms": "Circular dark brown spots surrounded by a yellow halo on upper leaf surfaces.",
+    "organic_management": [
+      "Rotate groundnut with cereals (Poaceae) to break spore survival.",
+      "Spray Neem seed kernel extract (NSKE 5%)."
+    ],
+    "chemical_management": [
+      "Apply Carbendazim or Chlorothalonil strictly per label recommendation."
+    ],
+    "safety_notes": "Wear protective gear and observe waiting period before harvest. Advisory. Confirm with your local agriculture officer.",
+    "source_name": "ICAR-DGR Groundnut Crop Guide",
+    "source_url": "https://dgr.icar.gov.in/"
+  }
+]

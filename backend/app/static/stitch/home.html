@@ -1,0 +1,935 @@
+<!-- Home — Today's Actions -->
+
+<!DOCTYPE html><html lang="en"><head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AgriSense — Home: Today&#39;s Actions</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+
+globalThis.tailwind = globalThis.tailwind || {};
+
+globalThis.tailwind.config = {
+
+  darkMode: 'class',
+
+  theme: {
+
+    extend: {
+
+      colors: {
+
+        'forest-green': '#2E7D32',
+
+        'light-primary': '#0D631B',
+
+        'light-on-primary': '#FFFFFF',
+
+        'light-primary-container': '#2E7D32',
+
+        'light-on-primary-container': '#CBFFC2',
+
+        'light-secondary': '#476644',
+
+        'light-on-secondary': '#FFFFFF',
+
+        'light-secondary-container': '#C6E9BE',
+
+        'light-on-secondary-container': '#4C6A48',
+
+        'light-tertiary': '#923357',
+
+        'light-on-tertiary': '#FFFFFF',
+
+        'light-tertiary-container': '#B14B6F',
+
+        'light-on-tertiary-container': '#FFEDF0',
+
+        'light-error': '#BA1A1A',
+
+        'light-on-error': '#FFFFFF',
+
+        'light-error-container': '#FFDAD6',
+
+        'light-on-error-container': '#93000A',
+
+        'light-background': '#F7FBF0',
+
+        'light-on-background': '#181D17',
+
+        'light-surface': '#F7FBF0',
+
+        'light-surface-dim': '#D7DBD2',
+
+        'light-surface-bright': '#F7FBF0',
+
+        'light-surface-container-lowest': '#FFFFFF',
+
+        'light-surface-container-low': '#F1F5EB',
+
+        'light-surface-container': '#EBEFE5',
+
+        'light-surface-container-high': '#E5EADF',
+
+        'light-surface-container-highest': '#E0E4DA',
+
+        'light-on-surface': '#181D17',
+
+        'light-surface-variant': '#DBE6D5',
+
+        'light-on-surface-variant': '#40493D',
+
+        'light-outline': '#707A6C',
+
+        'light-outline-variant': '#BFCABA',
+
+        'light-inverse-surface': '#2D322B',
+
+        'light-inverse-on-surface': '#EEF2E8',
+
+        'light-inverse-primary': '#88D982',
+
+        'light-warning': '#9B4500',
+
+        'light-on-warning': '#FFFFFF',
+
+        'light-warning-container': '#FFDBCA',
+
+        'light-on-warning-container': '#331200',
+
+        'light-success': '#1B6D24',
+
+        'light-on-success': '#FFFFFF',
+
+        'light-success-container': '#A3F69C',
+
+        'light-on-success-container': '#002204',
+
+        'light-danger': '#B91D20',
+
+        'light-on-danger': '#FFFFFF',
+
+        'light-danger-container': '#FFDAD6',
+
+        'light-on-danger-container': '#410003',
+
+        'dark-primary': '#88D982',
+
+        'dark-on-primary': '#003909',
+
+        'dark-primary-container': '#2E7D32',
+
+        'dark-on-primary-container': '#CBFFC2',
+
+        'dark-secondary': '#ADD0A6',
+
+        'dark-on-secondary': '#1A3719',
+
+        'dark-secondary-container': '#304E2E',
+
+        'dark-on-secondary-container': '#9CBE95',
+
+        'dark-tertiary': '#FFB1C7',
+
+        'dark-on-tertiary': '#610931',
+
+        'dark-tertiary-container': '#B14B6F',
+
+        'dark-on-tertiary-container': '#FFEDF0',
+
+        'dark-error': '#FFB4AB',
+
+        'dark-on-error': '#690005',
+
+        'dark-error-container': '#93000A',
+
+        'dark-on-error-container': '#FFDAD6',
+
+        'dark-background': '#10150F',
+
+        'dark-on-background': '#E0E4DA',
+
+        'dark-surface': '#10150F',
+
+        'dark-surface-dim': '#10150F',
+
+        'dark-surface-bright': '#363B34',
+
+        'dark-surface-container-lowest': '#0B0F0A',
+
+        'dark-surface-container-low': '#181D17',
+
+        'dark-surface-container': '#1C211B',
+
+        'dark-surface-container-high': '#262B25',
+
+        'dark-surface-container-highest': '#31362F',
+
+        'dark-on-surface': '#E0E4DA',
+
+        'dark-surface-variant': '#40493D',
+
+        'dark-on-surface-variant': '#BFCABA',
+
+        'dark-outline': '#8A9485',
+
+        'dark-outline-variant': '#40493D',
+
+        'dark-inverse-surface': '#E0E4DA',
+
+        'dark-inverse-on-surface': '#2D322B',
+
+        'dark-inverse-primary': '#1B6D24',
+
+        'dark-warning': '#FFB68E',
+
+        'dark-on-warning': '#532200',
+
+        'dark-warning-container': '#763300',
+
+        'dark-on-warning-container': '#FFDBCA',
+
+        'dark-success': '#88D982',
+
+        'dark-on-success': '#003909',
+
+        'dark-success-container': '#005312',
+
+        'dark-on-success-container': '#A3F69C',
+
+        'dark-danger': '#FFB4AC',
+
+        'dark-on-danger': '#690007',
+
+        'dark-danger-container': '#93000E',
+
+        'dark-on-danger-container': '#FFDAD6',
+
+      },
+
+      borderRadius: {
+
+        'sm': '8px',
+
+        'DEFAULT': '12px',
+
+        'md': '16px',
+
+        'lg': '20px',
+
+        'xl': '28px',
+
+        'full': '9999px',
+
+      },
+
+      spacing: {
+
+        'gutter-xs': '4px',
+
+        'gutter-sm': '8px',
+
+        'gutter-md': '12px',
+
+        'gutter-lg': '16px',
+
+        'gutter-xl': '24px',
+
+        'section': '32px',
+
+        'page-margin': '16px',
+
+        'touch-target': '48px',
+
+      },
+
+      fontFamily: {
+
+        'display': ['"Mulish"', 'sans-serif'],
+
+        'headline': ['"Mulish"', 'sans-serif'],
+
+        'title': ['"Instrument Sans"', 'sans-serif'],
+
+        'body': ['"Instrument Sans"', 'sans-serif'],
+
+        'label': ['"Instrument Sans"', 'sans-serif'],
+
+        'mono': ['"Source Code Pro"', 'monospace'],
+
+      },
+
+      fontSize: {
+
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+
+      },
+
+      transitionDuration: {
+
+        'state-change': '100ms',
+
+        'surface-enter': '250ms',
+
+        'surface-exit': '150ms',
+
+      },
+
+      transitionDelay: {
+
+        'state-change': '0ms',
+
+        'surface-enter': '0ms',
+
+        'surface-exit': '0ms',
+
+      },
+
+      transitionTimingFunction: {
+
+        'state-change': 'ease-out',
+
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+
+      },
+
+    },
+
+  },
+
+};
+
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+
+</script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Mulish:wght@700;800&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+
+</head>
+
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-light-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+
+    <header class="sticky top-0 z-30 bg-light-surface-container border-b border-light-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+
+      <div class="flex items-center gap-gutter-sm">
+
+        <!-- COMPONENT: button-icon -->
+
+        <button id="open-drawer-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation drawer" aria-expanded="false" aria-controls="nav-drawer" class="min-w-touch-target min-h-touch-target rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-green">
+
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
+
+        </button>
+
+        <div class="flex items-center gap-gutter-xs">
+
+          <span class="material-symbols-outlined text-headline-md text-forest-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">eco</span>
+
+          <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">AgriSense</span>
+
+        </div>
+
+      </div>
+
+      <!-- COMPONENT: badge-status -->
+
+      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant font-body text-label-md">
+
+        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">science</span>
+
+        <span data-design-text-token="label-md">Simulated</span>
+
+      </span>
+
+    </header>
+
+    <!-- Main Content -->
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Advisory Disclaimer -->
+
+      <aside class="bg-light-surface-container-low border border-light-outline-variant rounded-DEFAULT px-gutter-md py-gutter-sm flex items-start gap-gutter-sm" role="note" aria-label="Advisory disclaimer">
+
+        <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0 mt-gutter-xs" aria-hidden="true">info</span>
+
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+
+          <strong class="font-body text-label-lg text-light-on-surface">Advisory only:</strong> Sensor and rover readings are simulated. Verify soil and crop conditions in the field before acting.
+
+        </p>
+
+      </aside>
+
+      <!-- Page Heading -->
+
+      <section class="flex items-end justify-between gap-gutter-md">
+
+        <div>
+
+          <!-- COMPONENT: typography-display -->
+
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Today&#39;s Actions</h1>
+
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Friday, Dec 11 • Valley Ridge Farm</p>
+
+        </div>
+
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-light-danger-container text-light-on-danger-container font-body text-label-md tabular-nums" data-design-text-token="label-md">2 plots need water</span>
+
+      </section>
+
+      <!-- Weather Card -->
+
+      <!-- COMPONENT: card-elevated -->
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+
+        <header class="flex items-start justify-between gap-gutter-md">
+
+          <div class="flex items-center gap-gutter-md">
+
+            <div class="w-touch-target h-touch-target rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+
+              <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">partly_cloudy_day</span>
+
+            </div>
+
+            <div>
+
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Field Weather</h2>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Partly cloudy • Updated 08:10</p>
+
+            </div>
+
+          </div>
+
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">28°C</span>
+
+        </header>
+
+        <div class="grid grid-cols-3 gap-gutter-sm bg-light-surface-container-low rounded-DEFAULT p-gutter-md">
+
+          <div class="flex flex-col gap-gutter-xs">
+
+            <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Rain</span>
+
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">20% (1 mm)</span>
+
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+
+            <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Wind</span>
+
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">9 km/h E</span>
+
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+
+            <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Humidity</span>
+
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">62% RH</span>
+
+          </div>
+
+        </div>
+
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+
+          Low wind and low rain probability favor drip irrigation after 17:00 to reduce evaporation.
+
+        </p>
+
+      </article>
+
+      <!-- Per-Plot Irrigation Cards -->
+
+      <section class="flex flex-col gap-gutter-md" aria-label="Per-plot irrigation actions">
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Plot Irrigation</h2>
+
+          <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Sorted by urgency</span>
+
+        </div>
+
+        <!-- Plot A: RED (Urgent) -->
+
+        <!-- COMPONENT: card-action -->
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+
+          <header class="flex items-start justify-between gap-gutter-sm">
+
+            <div>
+
+              <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">North Paddy — Plot A</h3>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Rice • 1.8 ha • Tillering</p>
+
+            </div>
+
+            <!-- COMPONENT: badge-error -->
+
+            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-danger-container text-light-on-danger-container font-body text-label-md shrink-0">
+
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">error</span>
+
+              <span data-design-text-token="label-md">Urgent</span>
+
+            </span>
+
+          </header>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-low rounded-DEFAULT px-gutter-md py-gutter-sm">
+
+            <div class="flex items-center gap-gutter-sm">
+
+              <span class="material-symbols-outlined text-title-lg text-light-danger" aria-hidden="true">humidity_low</span>
+
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">Moisture: 19% (Target 32%)</span>
+
+            </div>
+
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-body text-label-md" data-design-text-token="label-md">Simulated</span>
+
+          </div>
+
+          <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+
+            Soil moisture fell 13% below target. Run 24-minute drip cycle today before 18:00.
+
+          </p>
+
+          <footer class="grid grid-cols-2 gap-gutter-sm">
+
+            <!-- COMPONENT: button-with-icon -->
+
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" data-irrigate-btn="plot-a" type="button" class="min-h-touch-target px-gutter-md py-gutter-sm rounded-DEFAULT bg-forest-green text-light-on-primary font-body text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-green">
+
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">water_drop</span>
+
+              <span data-design-text-token="label-lg">Irrigate 24m</span>
+
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-touch-target px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-green">
+
+              <span data-design-text-token="label-lg">View Plot</span>
+
+            </button>
+
+          </footer>
+
+        </article>
+
+        <!-- Plot B: AMBER (Monitor) -->
+
+        <!-- COMPONENT: card-action -->
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+
+          <header class="flex items-start justify-between gap-gutter-sm">
+
+            <div>
+
+              <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">East Maize — Plot B</h3>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Maize • 2.4 ha • Vegetative</p>
+
+            </div>
+
+            <!-- COMPONENT: badge-warning -->
+
+            <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-warning-container text-light-on-warning-container font-body text-label-md shrink-0">
+
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">warning</span>
+
+              <span data-design-text-token="label-md">Monitor</span>
+
+            </span>
+
+          </header>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-low rounded-DEFAULT px-gutter-md py-gutter-sm">
+
+            <div class="flex items-center gap-gutter-sm">
+
+              <span class="material-symbols-outlined text-title-lg text-light-warning" aria-hidden="true">humidity_mid</span>
+
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">Moisture: 27% (Target 30%)</span>
+
+            </div>
+
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-body text-label-md" data-design-text-token="label-md">Simulated</span>
+
+          </div>
+
+          <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+
+            Approaching lower threshold. Schedule a 15-minute evening pulse if no rain arrives by 16:00.
+
+          </p>
+
+          <footer class="grid grid-cols-2 gap-gutter-sm">
+
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" data-irrigate-btn="plot-b" type="button" class="min-h-touch-target px-gutter-md py-gutter-sm rounded-DEFAULT bg-forest-green text-light-on-primary font-body text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-green">
+
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">schedule</span>
+
+              <span data-design-text-token="label-lg">Schedule 15m</span>
+
+            </button>
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-touch-target px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-green">
+
+              <span data-design-text-token="label-lg">View Plot</span>
+
+            </button>
+
+          </footer>
+
+        </article>
+
+        <!-- Plot C: GREEN (Optimal) -->
+
+        <!-- COMPONENT: card-action -->
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+
+          <header class="flex items-start justify-between gap-gutter-sm">
+
+            <div>
+
+              <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">South Tomatoes — Plot C</h3>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Tomato • 0.9 ha • Flowering</p>
+
+            </div>
+
+            <!-- COMPONENT: badge-success -->
+
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-success-container text-light-on-success-container font-body text-label-md shrink-0">
+
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check_circle</span>
+
+              <span data-design-text-token="label-md">Optimal</span>
+
+            </span>
+
+          </header>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-low rounded-DEFAULT px-gutter-md py-gutter-sm">
+
+            <div class="flex items-center gap-gutter-sm">
+
+              <span class="material-symbols-outlined text-title-lg text-light-success" aria-hidden="true">humidity_high</span>
+
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">Moisture: 43% (Target 40%)</span>
+
+            </div>
+
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-body text-label-md" data-design-text-token="label-md">Simulated</span>
+
+          </div>
+
+          <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+
+            Moisture is well balanced. No irrigation needed today; next check tomorrow at 07:00.
+
+          </p>
+
+          <footer class="flex items-center gap-gutter-sm">
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-touch-target w-full px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg inline-flex items-center justify-center gap-gutter-xs transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-green">
+
+              <span data-design-text-token="label-lg">View Plot</span>
+
+            </button>
+
+          </footer>
+
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- 5-Tab Bottom Navigation Bar -->
+
+    <nav class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-light-surface-container border-t border-light-outline-variant px-gutter-xs py-gutter-xs grid grid-cols-5 gap-gutter-xs" aria-label="Primary navigation">
+
+      <a href="#home" aria-current="page" class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-DEFAULT text-forest-green">
+
+        <span class="px-gutter-lg py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center">
+
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+
+        </span>
+
+        <span class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Home</span>
+
+      </a>
+
+      <a href="#plots" class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-high">
+
+        <span class="px-gutter-lg py-gutter-xs rounded-full inline-flex items-center justify-center">
+
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span>
+
+        </span>
+
+        <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Plots</span>
+
+      </a>
+
+      <a href="#scan" class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-high">
+
+        <span class="px-gutter-lg py-gutter-xs rounded-full inline-flex items-center justify-center">
+
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">photo_camera</span>
+
+        </span>
+
+        <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Scan</span>
+
+      </a>
+
+      <a href="#market" class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-high">
+
+        <span class="px-gutter-lg py-gutter-xs rounded-full inline-flex items-center justify-center">
+
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">storefront</span>
+
+        </span>
+
+        <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Market</span>
+
+      </a>
+
+      <a href="#alerts" class="min-h-touch-target flex flex-col items-center justify-center gap-gutter-xs rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-high relative">
+
+        <span class="px-gutter-lg py-gutter-xs rounded-full inline-flex items-center justify-center relative">
+
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+
+          <!-- COMPONENT: badge-numeric -->
+
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute top-0 right-gutter-sm inline-flex items-center justify-center min-w-gutter-lg h-gutter-lg px-gutter-xs rounded-full bg-light-danger text-light-on-danger font-body text-label-md tabular-nums">3</span>
+
+        </span>
+
+        <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Alerts</span>
+
+      </a>
+
+    </nav>
+
+    <!-- Side Drawer Backdrop -->
+
+    <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-light-on-surface/40" aria-hidden="true"></div>
+
+    <!-- Side Drawer -->
+
+    <aside id="nav-drawer" aria-label="Secondary navigation" class="hidden fixed top-0 bottom-0 left-0 z-50 w-72 max-w-full bg-light-surface-container-low border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+
+      <div class="flex flex-col gap-gutter-lg">
+
+        <div class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+
+          <div class="flex items-center gap-gutter-sm">
+
+            <span class="material-symbols-outlined text-headline-md text-forest-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">eco</span>
+
+            <div>
+
+              <p class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">AgriSense</p>
+
+              <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Valley Ridge Farm</p>
+
+            </div>
+
+          </div>
+
+          <button id="close-drawer-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close navigation drawer" class="min-w-touch-target min-h-touch-target rounded-full text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container-high">
+
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+
+          </button>
+
+        </div>
+
+        <ul class="flex flex-col gap-gutter-xs">
+
+          <li>
+
+            <a href="#farm-diary" class="min-h-touch-target px-gutter-md rounded-full flex items-center gap-gutter-md text-light-on-surface hover:bg-light-surface-container-high">
+
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">menu_book</span>
+
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Farm Diary</span>
+
+            </a>
+
+          </li>
+
+          <li>
+
+            <a href="#outbreak-map" class="min-h-touch-target px-gutter-md rounded-full flex items-center gap-gutter-md text-light-on-surface hover:bg-light-surface-container-high">
+
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">coronavirus</span>
+
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Outbreak Map</span>
+
+            </a>
+
+          </li>
+
+          <li>
+
+            <a href="#rover-mission" class="min-h-touch-target px-gutter-md rounded-full flex items-center gap-gutter-md text-light-on-surface hover:bg-light-surface-container-high">
+
+              <span class="material-symbols-outlined text-title-lg text-forest-green" aria-hidden="true">precision_manufacturing</span>
+
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Rover Mission</span>
+
+            </a>
+
+          </li>
+
+          <li>
+
+            <a href="#settings" class="min-h-touch-target px-gutter-md rounded-full flex items-center gap-gutter-md text-light-on-surface hover:bg-light-surface-container-high">
+
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">settings</span>
+
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Settings</span>
+
+            </a>
+
+          </li>
+
+          <li>
+
+            <a href="#demo-control" class="min-h-touch-target px-gutter-md rounded-full flex items-center gap-gutter-md text-light-on-surface hover:bg-light-surface-container-high">
+
+              <span class="material-symbols-outlined text-title-lg text-light-warning" aria-hidden="true">tune</span>
+
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Demo Control Panel</span>
+
+            </a>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+      <p class="font-body text-label-md text-light-on-surface-variant border-t border-light-outline-variant pt-gutter-md" data-design-text-token="label-md">
+
+        Advisory mode active • Simulated telemetry
+
+      </p>
+
+    </aside>
+
+  </div>
+
+  <script>
+
+    (function () {
+
+      var openBtn = document.getElementById('open-drawer-btn');
+
+      var closeBtn = document.getElementById('close-drawer-btn');
+
+      var drawer = document.getElementById('nav-drawer');
+
+      var backdrop = document.getElementById('drawer-backdrop');
+
+      function setDrawer(open) {
+
+        if (!drawer || !backdrop || !openBtn) return;
+
+        drawer.classList.toggle('hidden', !open);
+
+        backdrop.classList.toggle('hidden', !open);
+
+        openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+      }
+
+      if (openBtn) openBtn.addEventListener('click', function () { setDrawer(true); });
+
+      if (closeBtn) closeBtn.addEventListener('click', function () { setDrawer(false); });
+
+      if (backdrop) backdrop.addEventListener('click', function () { setDrawer(false); });
+
+      document.querySelectorAll('[data-irrigate-btn]').forEach(function (btn) {
+
+        btn.addEventListener('click', function () {
+
+          var label = btn.querySelector('[data-design-text-token="label-lg"]');
+
+          if (!label) return;
+
+          btn.disabled = true;
+
+          btn.classList.remove('bg-forest-green', 'hover:bg-light-primary', 'text-light-on-primary');
+
+          btn.classList.add('bg-light-surface-container-highest', 'text-light-on-surface-variant', 'opacity-80', 'cursor-not-allowed');
+
+          label.textContent = 'Scheduled';
+
+        });
+
+      });
+
+    })();
+
+  </script>
+
+</body></html>

@@ -1,0 +1,26 @@
+# Editable crop parameters (M13)
+crops:
+  rice:
+    family: Poaceae
+    kc:
+      initial: 1.05
+      mid: 1.20
+      late: 0.90
+    moisture_min: 45.0
+    temp_max: 38.0
+  tomato:
+    family: Solanaceae
+    kc:
+      initial: 0.60
+      mid: 1.15
+      late: 0.80
+    moisture_min: 30.0
+    temp_max: 35.0
+  groundnut:
+    family: Fabaceae
+    kc:
+      initial: 0.45
+      mid: 1.05
+      late: 0.60
+    moisture_min: 25.0
+    temp_max: 37.0

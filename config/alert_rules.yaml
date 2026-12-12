@@ -1,0 +1,10 @@
+# Editable alert thresholds and fatigue suppression (M13, F7, G8)
+alerts:
+  dedup_window_hours: 12
+  offline_threshold_hours: 6
+  disease_risk:
+    humidity_min_pct: 85.0
+    duration_hours: 48
+    temp_min_c: 18.0
+    temp_max_c: 30.0
+  heavy_rain_mm_threshold: 35.0

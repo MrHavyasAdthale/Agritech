@@ -1,0 +1,13 @@
+{
+  "@@locale": "hi",
+  "appTitle": "एग्रीसेंस",
+  "navHome": "होम",
+  "navPlots": "खेत",
+  "navScan": "स्कैन",
+  "navMarket": "बाज़ार",
+  "navAlerts": "अलर्ट",
+  "simulatedBadge": "सिमुलेटेड",
+  "checkSensor": "सेंसर जांचें",
+  "uncertainResult": "अनिश्चित परिणाम। कृपया कृषि विशेषज्ञ से सलाह लें।",
+  "advisoryDisclaimer": "सलाह मात्र। अपने स्थानीय कृषि अधिकारी से पुष्टि करें।"
+}

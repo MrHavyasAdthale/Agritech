@@ -1,0 +1,8 @@
+PubSubClient
+ArduinoJson
+TinyGPSPlus
+OneWire
+DallasTemperature
+DHT sensor library
+Adafruit MPU6050
+Adafruit Unified Sensor

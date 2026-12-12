@@ -1,0 +1,8 @@
+# Editable crop recommendation scoring weights (M13, F10)
+# Designed to be swappable for an ML model later.
+weights:
+  soil_fit: 0.25
+  season_fit: 0.20
+  water_fit: 0.20
+  rotation_fit: 0.20
+  price_outlook: 0.15
