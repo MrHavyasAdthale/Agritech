@@ -19,8 +19,13 @@ import 'widgets/rover_status_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final savedSession = await AppPersistence.loadAuthSession();
-  final setup = await AppPersistence.loadSetup();
+  // Never let local storage block the first screen (the app stayed on the splash logo).
+  AuthSession? savedSession;
+  Map<String, dynamic> setup = const {};
+  try {
+    savedSession = await AppPersistence.loadAuthSession().timeout(const Duration(seconds: 6));
+    setup = await AppPersistence.loadSetup().timeout(const Duration(seconds: 6));
+  } catch (_) {}
   final savedSetupDone = setup['setup_done'] == true;
   final savedRobotId = setup['robot_id'] as String?;
   final savedPlotId = setup['plot_id'] as String?;
