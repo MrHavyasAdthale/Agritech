@@ -1,0 +1,72 @@
+name: Performance check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Live server response times (10 calls each)
+        run: |
+          B=https://agrisense-pz3c.onrender.com
+          curl -s -o /dev/null --max-time 60 $B/api/plots || true   # wake the free server first
+          for p in /api/plots /api/alerts /api/plots/PLOT-001/live /api/plots/PLOT-001/weather /api/plots/PLOT-001/advice/irrigation /api/rover/sim3d/frame.jpg; do
+            for i in $(seq 1 10); do
+              curl -s -o /dev/null --max-time 20 -w "%{http_code} %{time_total}\n" "$B$p"
+            done > t.txt
+            python3 - "$p" <<'PY'
+          import sys, statistics as st
+          rows=[l.split() for l in open("t.txt") if l.strip()]
+          ok=[float(t)*1000 for c,t in rows if c.startswith("2")]
+          codes=sorted({c for c,_ in rows})
+          if ok:
+              ok.sort()
+              print(f"RESULT {sys.argv[1]}: ok {len(ok)}/10 codes={codes} median={st.median(ok):.0f} ms p90={ok[min(len(ok)-1,int(len(ok)*0.9))]:.0f} ms min={ok[0]:.0f} ms")
+          else:
+              print(f"RESULT {sys.argv[1]}: no success, codes={codes}")
+          PY
+          done
+          # 3D stream: frames received in 15 s over one kept-alive connection, like the app does now
+          python3 - <<'PY'
+          import time, urllib.request, http.client
+          c = http.client.HTTPSConnection("agrisense-pz3c.onrender.com", timeout=10)
+          n = 0; t0 = time.time(); lat = []
+          while time.time() - t0 < 15:
+              s = time.time()
+              try:
+                  c.request("GET", "/api/rover/sim3d/frame.jpg"); r = c.getresponse(); r.read()
+                  if r.status == 200: n += 1; lat.append((time.time()-s)*1000)
+              except Exception:
+                  c = http.client.HTTPSConnection("agrisense-pz3c.onrender.com", timeout=10)
+              time.sleep(0.2)
+          lat.sort()
+          print(f"RESULT 3D stream: {n} frames in 15 s = {n/15:.1f} fps, frame fetch median {lat[len(lat)//2] if lat else 0:.0f} ms")
+          PY
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Get the published APK
+        run: curl -sL -o app.apk https://github.com/${{ github.repository }}/releases/latest/download/AgriSense.apk && ls -la app.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          script: |
+            adb install -r app.apk
+            PKG=com.agrisense.agrisense_mobile
+            for i in 1 2 3; do adb shell am force-stop $PKG; sleep 2; adb shell am start -W -n $PKG/.MainActivity | grep -E "TotalTime|WaitTime" | sed "s/^/RESULT cold start run $i: /"; sleep 6; done
+            adb shell am force-stop $PKG; sleep 1; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 8
+            adb shell dumpsys gfxinfo $PKG reset >/dev/null
+            # taps and swipes on the login screen
+            for i in $(seq 1 10); do adb shell input tap 540 1500; sleep 0.3; adb shell input swipe 540 1600 540 900 200; sleep 0.3; done
+            adb shell dumpsys gfxinfo $PKG | grep -E "Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile" | sed "s/^/RESULT frames: /"
+            adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:" | head -2 | sed "s/^/RESULT memory: /"
