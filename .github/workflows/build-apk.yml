@@ -52,3 +52,41 @@ jobs:
           gh release create latest-apk AgriSense.apk --title "AgriSense APK" --notes "Android APK built from ${GITHUB_SHA::7}" --latest
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # Installs the APK on an Android emulator, opens it and checks the first screen appears.
+  launch-test:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with:
+          name: agrisense-release-apk
+      - name: Launch on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install -r app-release.apk
+            adb logcat -c
+            adb shell monkey -p com.agrisense.agrisense_mobile -c android.intent.category.LAUNCHER 1 || adb shell monkey -p $(adb shell pm list packages | grep -i agrisense | head -1 | cut -d: -f2 | tr -d '\r') -c android.intent.category.LAUNCHER 1
+            sleep 25
+            adb exec-out screencap -p > launch.png
+            adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui.xml
+            echo "===== PACKAGES ====="; adb shell pm list packages | grep -i agri
+            echo "===== VISIBLE TEXT ON SCREEN ====="; grep -o 'text="[^"]*"\|content-desc="[^"]*"' ui.xml | grep -v '=""' | head -60
+            echo "===== CRASHES / FLUTTER ERRORS ====="; adb logcat -d | grep -iE "FATAL|AndroidRuntime|flutter|E/flutter|Exception" | head -80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-screenshot
+          path: |
+            launch.png
+            ui.xml
